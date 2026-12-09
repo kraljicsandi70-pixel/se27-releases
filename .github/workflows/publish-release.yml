@@ -36,6 +36,9 @@ jobs:
           with open(os.environ["GITHUB_ENV"], "a") as out:
               out.write(f"VERSION={m['version']}\nSHA={m['sha256']}\n")
           PY
+      - name: Check every file against SHA256SUMS and prepare assets
+        run: |
+          set -euo pipefail
           (cd "$VERSION" && sha256sum -c --strict SHA256SUMS.txt)
           cp "$VERSION/FM27-Scouting-ELITE-Setup.exe" SE27-Setup.exe
           if [ -d "$VERSION/qt-source" ] || ls -d "$VERSION"/qt-source* >/dev/null 2>&1; then
