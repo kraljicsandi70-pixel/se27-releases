@@ -1,0 +1,7 @@
+43b67c536e106007d69dc13b3c40fdfb7639f2bbf732518b88ac17f419409f1a  FM27-Scouting-ELITE-Setup.exe
+194277eda296cc19e992f26a137a50c5f8d31b051fc5368b1c3dfc142b413754  qt-source-6.12.1/QT-SOURCE-AND-REPLACEMENT.md
+f206352e7ea167b0fb2ac3b5d229a82c77e29680e77e00ddf6f10a4d07377df1  qt-source-6.12.1/SHA256SUMS.txt
+0aa1cc6fccad1a3d326c01a793597d2c7cc9c81a9da2c2dd37e5d0bab04f2300  qt-source-6.12.1/pyside-setup-everywhere-src-6.12.1.tar.xz
+cd837bb9fd631e20439a04eaa0c2f252f19ad92fdf5adf10229d0fbc2fab2d53  qt-source-6.12.1/qtbase-everywhere-src-6.12.1.tar.xz
+20a40732228cf0734c5b2335d4a816c1cab97dcdcc6d13073c0b1065e1c6c608  qt-source-6.12.1/qtimageformats-everywhere-src-6.12.1.tar.xz
+6a7157a9a0556a129ae6582c7fbe57a0d6c0b83083cfcbd38d5d4a93b30c46e1  qt-source-6.12.1/qtsvg-everywhere-src-6.12.1.tar.xz
