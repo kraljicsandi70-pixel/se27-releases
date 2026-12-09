@@ -5,6 +5,9 @@ Independent, read-only companion for **Football Manager 27** (Windows 10/11).
 ## Download
 **[Download the latest SE 27 installer](https://github.com/kraljicsandi70-pixel/se27-releases/releases/latest/download/SE27-Setup.exe)**
 
+Current version: **1.0.0 (build 191.40.0.10)** · reads FM27 saves from versions 27.1.x and 27.2.0
+SHA-256 of `SE27-Setup.exe`: `43b67c536e106007d69dc13b3c40fdfb7639f2bbf732518b88ac17f419409f1a`
+
 - Version and SHA-256 of every release: see the [Releases](https://github.com/kraljicsandi70-pixel/se27-releases/releases) page and `SHA256SUMS.txt`.
 - SE 27 is not code-signed yet, so Windows SmartScreen may warn you. Compare the SHA-256 with the value published here before choosing *More info → Run anyway*.
 - The app reads your save on your PC and never modifies the save or the game.
@@ -20,6 +23,6 @@ The app reads the signed file `release.json` from this repository. Each installe
 
 ## Support and privacy
 - Support: skdigital.support@gmail.com
-- Privacy policy: {{PRIVACY_URL}}
+- Privacy policy, terms and refunds: [PRIVACY.md](PRIVACY.md)
 
 *SE 27 is an independent product by SK Digital Solutions. It is not affiliated with, endorsed or sponsored by Sports Interactive or SEGA. Football Manager is a trademark of Sports Interactive Limited.*

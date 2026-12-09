@@ -1,0 +1,41 @@
+# Run AFTER the repository is made public (Actions -> "Check public SE 27 channel" -> Run workflow).
+# Uses NO credentials: it downloads exactly like an anonymous user and runs SE 27's own updater code
+# (release_update.py / release_manifest.py copied unchanged from app commit 29e9aba).
+name: Check public SE 27 channel
+on:
+  workflow_dispatch:
+permissions: {}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m pip install -q cryptography==45.0.7
+      - name: Anonymous download + the app's own update check
+        env:
+          KEY: 44263c7b44c6b269de5d8c2626375f16b67b135aa3d39d902b859abb42e6261a
+          FEED: https://raw.githubusercontent.com/${{ github.repository }}/main/release.json
+          LATEST: https://github.com/${{ github.repository }}/releases/latest/download/SE27-Setup.exe
+        run: |
+          set -euo pipefail
+          cd .github/check
+          python3 -I - <<'PY'
+          import hashlib, json, os, sys, tempfile, urllib.request
+          from pathlib import Path
+          sys.path.insert(0, os.getcwd())
+          from release_update import release_source, check_update, download_update
+          from release_manifest import verify_release
+          src = release_source(os.environ["FEED"], os.environ["KEY"], "191.40.0.9")
+          envelope = check_update(src)                      # what an older SE 27 does on start-up
+          with tempfile.TemporaryDirectory() as d:
+              setup = download_update(src, envelope, Path(d))  # signed size + SHA enforced, no redirects
+              m = verify_release(envelope, src.public_key, setup, "191.40.0.9")
+              print("UPDATER PASS:", m["version"], m["sha256"])
+          req = urllib.request.Request(os.environ["LATEST"], headers={"User-Agent": "se27-check"})
+          data = urllib.request.urlopen(req, timeout=120).read()   # permanent link follows GitHub's redirect
+          got = hashlib.sha256(data).hexdigest()
+          assert got == m["sha256"] and len(data) == m["size_bytes"], (got, len(data))
+          print("PERMANENT LINK PASS:", len(data), got)
+          PY
