@@ -1,0 +1,53 @@
+# Creates the GitHub Release (permanent link: releases/latest/download/SE27-Setup.exe) for the
+# version named in the SIGNED release.json. Runs only when the owner starts it.
+# Refuses to publish unless: the Ed25519 signature verifies with the key built into SE 27, the
+# installer's size and SHA-256 match the signed manifest, and SHA256SUMS.txt matches every file.
+# A Release in a PRIVATE repository is not public; making the repository public is a separate owner step.
+name: Create SE 27 GitHub Release
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+env:
+  SE27_UPDATE_PUBLIC_KEY_HEX: 44263c7b44c6b269de5d8c2626375f16b67b135aa3d39d902b859abb42e6261a
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m pip install -q cryptography==45.0.7
+      - name: Verify signature, installer and checksums
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import base64, hashlib, json, os, sys
+          from pathlib import Path
+          from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+          env = json.loads(Path("release.json").read_bytes())
+          raw, sig = base64.b64decode(env["manifest"], validate=True), base64.b64decode(env["signature"], validate=True)
+          Ed25519PublicKey.from_public_bytes(bytes.fromhex(os.environ["SE27_UPDATE_PUBLIC_KEY_HEX"])).verify(sig, raw)
+          m = json.loads(raw)
+          assert m["product"] and m["installer"] == "FM27-Scouting-ELITE-Setup.exe", m
+          setup = Path(m["version"]) / m["installer"]
+          data = setup.read_bytes()
+          assert len(data) == m["size_bytes"], ("size", len(data), m["size_bytes"])
+          assert hashlib.sha256(data).hexdigest() == m["sha256"], "sha256 mismatch"
+          print(f"signature OK, {m['version']} {m['sha256']} {m['size_bytes']} B, commit {m['commit']}")
+          with open(os.environ["GITHUB_ENV"], "a") as out:
+              out.write(f"VERSION={m['version']}\nSHA={m['sha256']}\n")
+          PY
+          (cd "$VERSION" && sha256sum -c --strict SHA256SUMS.txt)
+          cp "$VERSION/FM27-Scouting-ELITE-Setup.exe" SE27-Setup.exe
+          if [ -d "$VERSION/qt-source" ] || ls -d "$VERSION"/qt-source* >/dev/null 2>&1; then
+            tar -cJf qt-source.tar.xz -C "$VERSION" $(cd "$VERSION" && ls -d qt-source*)
+          fi
+      - name: Create or update the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="se27-$VERSION"
+          notes="SE 27 1.0.0 (build $VERSION). SHA-256 of SE27-Setup.exe: $SHA. Reads FM27 saves from 27.1.x and 27.2.0. Independent tool, not affiliated with Sports Interactive or SEGA."
+          gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" --title "SE 27 1.0.0 (build $VERSION)" --notes "$notes" --latest
+          gh release upload "$tag" SE27-Setup.exe "$VERSION/SHA256SUMS.txt" --clobber
+          if [ -f qt-source.tar.xz ]; then gh release upload "$tag" qt-source.tar.xz --clobber; fi
